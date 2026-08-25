@@ -1,0 +1,80 @@
+package dao;
+
+import java.sql.Connection;
+import java.sql.Date;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+
+import database.DBConnection;
+import model.Clan;
+import model.Kazna;
+
+public class KaznaDAO {
+	
+	public void dodajKaznu(Kazna kazna) throws SQLException {
+
+	    String sql = "INSERT INTO Kazna " +
+	                 "(clan_id, datumPocetka, datumIsteka, razlog) " +
+	                 "VALUES (?, ?, ?, ?)";
+
+	    Connection connection = DBConnection.getConnection();
+
+	    PreparedStatement ps = connection.prepareStatement(sql);
+
+	    ps.setString(1, kazna.getClan().getBrojClanskeKarte());
+	    ps.setDate(2, Date.valueOf(kazna.getDatumPocetka()));
+	    ps.setDate(3, Date.valueOf(kazna.getDatumIsteka()));
+	    ps.setString(4, kazna.getRazlog());
+
+	    ps.executeUpdate();
+
+	    ps.close();
+	    connection.close();
+	}
+	
+	public Kazna prikaziKaznu(int id) throws SQLException {
+
+	    String sql = "SELECT " +
+	                 "k.id, k.datumPocetka, k.datumIsteka, k.razlog, " +
+	                 "c.ime, c.prezime, c.brojClanskeKarte " +
+	                 "FROM Kazna k " +
+	                 "JOIN Clan c ON c.brojClanskeKarte = k.clan_id " +
+	                 "WHERE k.id = ?";
+
+	    Connection connection = DBConnection.getConnection();
+
+	    PreparedStatement ps = connection.prepareStatement(sql);
+
+	    ps.setInt(1, id);
+
+	    ResultSet rs = ps.executeQuery();
+
+	    Kazna kazna = null;
+
+	    if (rs.next()) {
+
+	        Clan clan = new Clan(
+	                rs.getString("brojClanskeKarte"),
+	                rs.getString("ime"),
+	                rs.getString("prezime")
+	        );
+
+	        kazna = new Kazna(
+	                rs.getInt("id"),
+	                rs.getDate("datumPocetka").toLocalDate(),
+	                rs.getDate("datumIsteka").toLocalDate(),
+	                rs.getString("razlog"),
+	                clan
+	        );
+	    }
+
+	    rs.close();
+	    ps.close();
+	    connection.close();
+
+	    return kazna;
+	}
+
+}

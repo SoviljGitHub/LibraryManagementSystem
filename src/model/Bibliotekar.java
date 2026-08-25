@@ -20,6 +20,11 @@ public class Bibliotekar {
 		this.lozinka = lozinka;
 	}
 
+	public Bibliotekar(String ime, String prezime) {
+	    this.ime = ime;
+	    this.prezime = prezime;
+	}
+
 	public int getId() {
 		return id;
 	}

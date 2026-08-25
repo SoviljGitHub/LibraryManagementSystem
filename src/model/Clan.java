@@ -22,6 +22,18 @@ public class Clan {
 		this.email = email;
 	}
 
+	public Clan(String string, String string2, String string3, String string4, String string5) {
+		// TODO Auto-generated constructor stub
+	}
+
+	public Clan(String string, String string2) {
+		// TODO Auto-generated constructor stub
+	}
+
+	public Clan(String string, String string2, String string3) {
+		// TODO Auto-generated constructor stub
+	}
+
 	public int getId() {
 		return id;
 	}

@@ -1,5 +1,6 @@
 package model;
 
+import java.sql.Date;
 import java.time.LocalDate;
 
 public class Pozajmica {
@@ -11,16 +12,19 @@ public class Pozajmica {
 	private LocalDate rokVracanja;
 	private LocalDate datumVracanja;
 
-	public Pozajmica(int id, Knjiga knjiga, Clan clan,
+	public Pozajmica(Knjiga knjiga, Clan clan,
 			LocalDate datumPozajmice, LocalDate rokVracanja,
 			LocalDate datumVracanja) {
 
-		this.id = id;
 		this.knjiga = knjiga;
 		this.clan = clan;
 		this.datumPozajmice = datumPozajmice;
 		this.rokVracanja = rokVracanja;
 		this.datumVracanja = datumVracanja;
+	}
+
+	public Pozajmica(Date date, Date date2, Date date3, Clan clan2, Knjiga knjiga2) {
+		// TODO Auto-generated constructor stub
 	}
 
 	public int getId() {

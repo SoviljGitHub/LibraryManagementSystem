@@ -22,7 +22,11 @@ public class Knjiga {
         this.kategorija = kategorija;
     }
 
-    public int getId() {
+    public Knjiga(String string) {
+		// TODO Auto-generated constructor stub
+	}
+
+	public int getId() {
         return id;
     }
 
