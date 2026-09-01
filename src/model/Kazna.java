@@ -20,8 +20,12 @@ public class Kazna {
 		this.razlog = razlog;
 	}
 
-	public Kazna(int int1, LocalDate localDate, LocalDate localDate2, String string, Clan clan2) {
-		// TODO Auto-generated constructor stub
+	public Kazna(int id, LocalDate datumPocetka, LocalDate datumIsteka, String razlog, Clan clan) {
+		this.id = id;
+		this.datumPocetka = datumPocetka;
+		this.datumIsteka = datumIsteka;
+		this.razlog = razlog;
+		this.clan = clan;
 	}
 
 	public int getId() {

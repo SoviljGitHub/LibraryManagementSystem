@@ -23,7 +23,7 @@ public class KaznaDAO {
 
 	    PreparedStatement ps = connection.prepareStatement(sql);
 
-	    ps.setString(1, kazna.getClan().getBrojClanskeKarte());
+	    ps.setInt(1, kazna.getClan().getId());
 	    ps.setDate(2, Date.valueOf(kazna.getDatumPocetka()));
 	    ps.setDate(3, Date.valueOf(kazna.getDatumIsteka()));
 	    ps.setString(4, kazna.getRazlog());
@@ -40,7 +40,7 @@ public class KaznaDAO {
 	                 "k.id, k.datumPocetka, k.datumIsteka, k.razlog, " +
 	                 "c.ime, c.prezime, c.brojClanskeKarte " +
 	                 "FROM Kazna k " +
-	                 "JOIN Clan c ON c.brojClanskeKarte = k.clan_id " +
+	                 "JOIN Clan c ON c.id = k.clan_id " +
 	                 "WHERE k.id = ?";
 
 	    Connection connection = DBConnection.getConnection();
@@ -69,6 +69,29 @@ public class KaznaDAO {
 	                clan
 	        );
 	    }
+
+	    rs.close();
+	    ps.close();
+	    connection.close();
+
+	    return kazna;
+	}
+	
+	public boolean imaAktivnuKaznu(int clanId) throws SQLException {
+
+	    String sql = "SELECT 1 FROM Kazna " +
+	                 "WHERE clan_id = ? " +
+	                 "AND datumIsteka > GETDATE()";
+
+	    Connection connection = DBConnection.getConnection();
+
+	    PreparedStatement ps = connection.prepareStatement(sql);
+
+	    ps.setInt(1, clanId);
+
+	    ResultSet rs = ps.executeQuery();
+
+	    boolean kazna = rs.next();
 
 	    rs.close();
 	    ps.close();

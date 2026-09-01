@@ -12,7 +12,7 @@ public class ClanDAO {
 	
 	public void dodajClana(Clan clan) throws SQLException {
 		
-		String sql = "INSERT INTO CLAN (brojClanskeKarte, ime, prezime, telefon, adresa) VALUES (?,?,?,?,?)";
+		String sql = "INSERT INTO CLAN (brojClanskeKarte, ime, prezime, telefon, adresa, email) VALUES (?,?,?,?,?)";
 		
 		Connection connection = DBConnection.getConnection();
 		
@@ -23,6 +23,7 @@ public class ClanDAO {
 		ps.setString(3, clan.getPrezime());
 		ps.setString(4, clan.getTelefon());
 		ps.setString(5, clan.getAdresa());
+		ps.setString(6, clan.getEmail());
 		
 		ps.executeUpdate();
 		
@@ -33,7 +34,7 @@ public class ClanDAO {
 	
 	public Clan prikaziClana(String brojClanskeKarte) throws SQLException {
 		
-		String sql = "SELECT brojClanskeKarte, ime, prezime, telefon, adresa FROM Clan WHERE brojClanskeKarte = ?";
+		String sql = "SELECT brojClanskeKarte, ime, prezime, telefon, adresa, email FROM Clan WHERE brojClanskeKarte = ?";
 		
 		Connection connection = DBConnection.getConnection();
 		
@@ -53,7 +54,8 @@ public class ClanDAO {
 					rs.getString("ime"),
 					rs.getString("prezime"),
 					rs.getString("telefon"),
-					rs.getString("adresa")
+					rs.getString("adresa"),
+					rs.getString("email")
 					);
 		}
 		
@@ -72,7 +74,8 @@ public class ClanDAO {
 	                 "ime = ?, " +
 	                 "prezime = ?, " +
 	                 "telefon = ?, " +
-	                 "adresa = ? " +
+	                 "adresa = ?, " +
+	                 "email = ?" +
 	                 "WHERE id = ?";
 
 	    Connection connection = DBConnection.getConnection();
@@ -84,6 +87,7 @@ public class ClanDAO {
 	    ps.setString(3, clan.getPrezime());
 	    ps.setString(4, clan.getTelefon());
 	    ps.setString(5, clan.getAdresa());
+	    ps.setString(6, clan.getEmail());
 	    ps.setInt(6, clan.getId());
 
 	    ps.executeUpdate();
@@ -106,6 +110,74 @@ public class ClanDAO {
 
 	    ps.close();
 	    connection.close();
+	}
+	
+	public boolean postojiBrojClanskeKarte(String brojClanskeKarte) throws SQLException {
+
+	    String sql = "SELECT 1 FROM Clan WHERE brojClanskeKarte = ?";
+
+	    Connection connection = DBConnection.getConnection();
+
+	    PreparedStatement ps = connection.prepareStatement(sql);
+
+	    ps.setString(1, brojClanskeKarte);
+
+	    ResultSet rs = ps.executeQuery();
+
+	    boolean postoji = rs.next();
+
+	    rs.close();
+	    ps.close();
+	    connection.close();
+
+	    return postoji;
+	}
+	
+	public boolean clanVecImaKnjigu(int clanId, int knjigaId) throws SQLException {
+
+	    String sql = "SELECT 1 FROM Pozajmica "
+	            + "WHERE clan_id = ? "
+	            + "AND knjiga_id = ? "
+	            + "AND datumVracanja IS NULL";
+
+	    Connection connection = DBConnection.getConnection();
+
+	    PreparedStatement ps = connection.prepareStatement(sql);
+
+	    ps.setInt(1, clanId);
+	    ps.setInt(2, knjigaId);
+
+	    ResultSet rs = ps.executeQuery();
+
+	    boolean postoji = rs.next();
+
+	    rs.close();
+	    ps.close();
+	    connection.close();
+
+	    return postoji;
+	}
+	
+	public boolean postojiBrojClanskeKarteZaDrugogClana(String brojClanskeKarte, int id) throws SQLException {
+		
+		String sql = "SELECT 1 FROM Clan WHERE brojClanskeKarte = ? AND id != ?";
+		
+	    Connection connection = DBConnection.getConnection();
+
+	    PreparedStatement ps = connection.prepareStatement(sql);
+	    
+	    ps.setString(1, brojClanskeKarte);
+	    ps.setInt(2, id);
+	    
+	    ResultSet rs = ps.executeQuery();
+	    
+	    boolean postoji = rs.next();
+	    
+	    rs.close();
+	    ps.close();
+	    connection.close();
+		
+		return postoji;
 	}
 
 }

@@ -22,16 +22,24 @@ public class Clan {
 		this.email = email;
 	}
 
-	public Clan(String string, String string2, String string3, String string4, String string5) {
-		// TODO Auto-generated constructor stub
+	public Clan(String brojClanskeKarte, String ime, String prezime, String telefon, String adresa, String email) {
+		this.brojClanskeKarte = brojClanskeKarte;
+		this.ime = ime;
+		this.prezime = prezime;
+		this.telefon = telefon;
+		this.adresa = adresa;
+		this.email = email;
 	}
 
-	public Clan(String string, String string2) {
-		// TODO Auto-generated constructor stub
+	public Clan(String ime, String prezime) {
+		this.ime = ime;
+		this.prezime = prezime;
 	}
 
-	public Clan(String string, String string2, String string3) {
-		// TODO Auto-generated constructor stub
+	public Clan(String brojClanskeKarte, String ime, String prezime) {
+		this.brojClanskeKarte = brojClanskeKarte;
+		this.ime = ime;
+		this.prezime = prezime;
 	}
 
 	public int getId() {

@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -270,6 +271,46 @@ public class KnjigaDAO {
         return knjige;
     }
     
+    public boolean postojiKnjiga(int id) throws SQLException {
+
+	    String sql = "SELECT 1 FROM Knjiga WHERE id = ?";
+
+	    Connection connection = DBConnection.getConnection();
+
+	    PreparedStatement ps = connection.prepareStatement(sql);
+
+	    ps.setInt(1, id);
+
+	    ResultSet rs = ps.executeQuery();
+
+	    boolean postoji = rs.next();
+
+	    rs.close();
+	    ps.close();
+	    connection.close();
+
+	    return postoji;
+	}
     
+    public boolean dostupnaKnjiga(int id) throws SQLException {
+
+	    String sql = "SELECT 1 FROM Knjiga WHERE id = ? AND brojPrimeraka > 0";
+
+	    Connection connection = DBConnection.getConnection();
+
+	    PreparedStatement ps = connection.prepareStatement(sql);
+
+	    ps.setInt(1, id);
+
+	    ResultSet rs = ps.executeQuery();
+
+	    boolean postoji = rs.next();
+
+	    rs.close();
+	    ps.close();
+	    connection.close();
+
+	    return postoji;
+	}
     
 }

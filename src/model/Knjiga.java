@@ -22,8 +22,8 @@ public class Knjiga {
         this.kategorija = kategorija;
     }
 
-    public Knjiga(String string) {
-		// TODO Auto-generated constructor stub
+    public Knjiga(String naziv) {
+		this.naziv = naziv;
 	}
 
 	public int getId() {

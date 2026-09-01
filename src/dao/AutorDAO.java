@@ -92,6 +92,27 @@ public class AutorDAO {
 		connection.close();
 	}
 	
+	public boolean postojiAutor(int id) throws SQLException {
+
+	    String sql = "SELECT 1 FROM Autor WHERE id = ?";
+
+	    Connection connection = DBConnection.getConnection();
+
+	    PreparedStatement ps = connection.prepareStatement(sql);
+
+	    ps.setInt(1, id);
+
+	    ResultSet rs = ps.executeQuery();
+
+	    boolean postoji = rs.next();
+
+	    rs.close();
+	    ps.close();
+	    connection.close();
+
+	    return postoji;
+	}
+	
 	
 	
 	

@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.sql.Date;
 
 import database.DBConnection;
@@ -51,6 +52,7 @@ public class PozajmicaDAO {
 	            + "WHERE p.id = ?";
 
 	    Connection connection = DBConnection.getConnection();
+
 	    PreparedStatement ps = connection.prepareStatement(sql);
 
 	    ps.setInt(1, id);
@@ -70,10 +72,16 @@ public class PozajmicaDAO {
 	                rs.getString("naziv")
 	        );
 
+	        LocalDate datumVracanja = null;
+
+	        if (rs.getDate("datumVracanja") != null) {
+	            datumVracanja = rs.getDate("datumVracanja").toLocalDate();
+	        }
+
 	        pozajmica = new Pozajmica(
-	                rs.getDate("datumPozajmice"),
-	                rs.getDate("rokVracanja"),
-	                rs.getDate("datumVracanja"),
+	                rs.getDate("datumPozajmice").toLocalDate(),
+	                rs.getDate("rokVracanja").toLocalDate(),
+	                datumVracanja,
 	                clan,
 	                knjiga
 	        );
@@ -102,5 +110,125 @@ public class PozajmicaDAO {
 	    ps.close();
 	    connection.close();
 	}
+	
+	public boolean imaAktivnuPozajmicu(int clanId) throws SQLException {
+
+	    String sql = "SELECT 1 FROM Pozajmica " +
+	                 "WHERE clan_id = ? AND datumVracanja IS NULL";
+
+	    Connection connection = DBConnection.getConnection();
+
+	    PreparedStatement ps = connection.prepareStatement(sql);
+
+	    ps.setInt(1, clanId);
+
+	    ResultSet rs = ps.executeQuery();
+
+	    boolean postoji = rs.next();
+
+	    rs.close();
+	    ps.close();
+	    connection.close();
+
+	    return postoji;
+	}
+	
+	public int brojAktivnihPozajmicaZaKnjigu(int id) throws SQLException {
+
+	    String sql = "SELECT COUNT(id) AS brojAktivnihPozajmica "
+	            + "FROM Pozajmica "
+	            + "WHERE knjiga_id = ? AND datumVracanja IS NULL";
+
+	    Connection connection = DBConnection.getConnection();
+
+	    PreparedStatement ps = connection.prepareStatement(sql);
+
+	    ps.setInt(1, id);
+
+	    ResultSet rs = ps.executeQuery();
+
+	    int brojAktivnihPozajmica = 0;
+
+	    if (rs.next()) {
+	        brojAktivnihPozajmica = rs.getInt("brojAktivnihPozajmica");
+	    }
+
+	    rs.close();
+	    ps.close();
+	    connection.close();
+
+	    return brojAktivnihPozajmica;
+	}
+	
+	public int brojAktivnihPozajmicaZaClana(int clan_id) throws SQLException {
+
+	    String sql = "SELECT COUNT(id) AS brojAktivnihPozajmica "
+	            + "FROM Pozajmica "
+	            + "WHERE clan_id = ? AND datumVracanja IS NULL";
+
+	    Connection connection = DBConnection.getConnection();
+
+	    PreparedStatement ps = connection.prepareStatement(sql);
+
+	    ps.setInt(1, clan_id);
+
+	    ResultSet rs = ps.executeQuery();
+
+	    int brojAktivnihPozajmica = 0;
+
+	    if (rs.next()) {
+	        brojAktivnihPozajmica = rs.getInt("brojAktivnihPozajmica");
+	    }
+
+	    rs.close();
+	    ps.close();
+	    connection.close();
+
+	    return brojAktivnihPozajmica;
+	}
+	
+	public boolean imaAktivnuPozajmicuKojojJeIstekaoRok(int clanId) throws SQLException {
+
+	    String sql = "SELECT 1 FROM Pozajmica "
+	            + "WHERE clan_id = ? "
+	            + "AND datumVracanja IS NULL "
+	            + "AND rokVracanja < ?";
+
+	    Connection connection = DBConnection.getConnection();
+
+	    PreparedStatement ps = connection.prepareStatement(sql);
+
+	    ps.setInt(1, clanId);
+	    ps.setDate(2, java.sql.Date.valueOf(LocalDate.now()));
+
+	    ResultSet rs = ps.executeQuery();
+
+	    boolean postoji = rs.next();
+
+	    rs.close();
+	    ps.close();
+	    connection.close();
+
+	    return postoji;
+	}
+	
+	 public void vratiKnjigu(int pozajmicaId, LocalDate datumVracanja) throws SQLException {
+
+	        String sql = "UPDATE Pozajmica "
+	                + "SET datumVracanja = ? "
+	                + "WHERE id = ?";
+
+	        Connection connection = DBConnection.getConnection();
+
+	        PreparedStatement ps = connection.prepareStatement(sql);
+
+	        ps.setDate(1, java.sql.Date.valueOf(datumVracanja));
+	        ps.setInt(2, pozajmicaId);
+
+	        ps.executeUpdate();
+
+	        ps.close();
+	        connection.close();
+	    }
 
 }
