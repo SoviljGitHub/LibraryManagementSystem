@@ -17,12 +17,18 @@ private BibliotekarDAO bibliotekarDAO;
 	
 	public void registracijaBibliotekara(Bibliotekar bibliotekar) throws SQLException {
 		
+		String ime = bibliotekar.getIme();		
+		String prezime = bibliotekar.getPrezime();	
 		String email = bibliotekar.getEmail();
 		String username = bibliotekar.getUsername();
 		String lozinka = bibliotekar.getLozinka();
 		
+		if(ime.isBlank() || prezime.isBlank()) {
+			throw new IllegalArgumentException("Ime i prezime ne smeju biti prazni!");
+		}
+		
 		if(!email.contains("@")) {
-			throw new IllegalArgumentException("Email mora da sadrzi.");
+			throw new IllegalArgumentException("Email mora da sadrzi @.");
 		}
 		
 		if(username.length() < 8) {

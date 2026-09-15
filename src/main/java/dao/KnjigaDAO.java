@@ -4,7 +4,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -38,50 +37,44 @@ public class KnjigaDAO {
     }
 
 
-    public Knjiga prikaziKnjigu(int id) throws SQLException {
+    public List<Knjiga> pronadjiSveKnjige() throws SQLException {
 
-        String sql = "SELECT " +
-                     "k.id, k.naziv, k.brojPrimeraka, k.opis, " +
+        String sql = "SELECT k.naziv, k.brojPrimeraka, k.opis, " +
                      "k.godinaStampe, k.kategorija, " +
-                     "a.id AS autor_id, a.ime AS autor_ime, a.prezime AS autor_prezime " +
+                     "a.id AS autor_id, a.ime, a.prezime " +
                      "FROM Knjiga k " +
-                     "JOIN Autor a ON k.autor_id = a.id " +
-                     "WHERE k.id = ?";
+                     "JOIN Autor a ON k.autor_id = a.id";
 
         Connection connection = DBConnection.getConnection();
-
         PreparedStatement ps = connection.prepareStatement(sql);
-
-        ps.setInt(1, id);
-
         ResultSet rs = ps.executeQuery();
 
-        Knjiga knjiga = null;
+        List<Knjiga> knjige = new ArrayList<>();
 
-        if (rs.next()) {
+        while (rs.next()) {
 
             Autor autor = new Autor(
-                    rs.getInt("autor_id"),
-                    rs.getString("autor_ime"),
-                    rs.getString("autor_prezime")
+                rs.getString("ime"),
+                rs.getString("prezime")
             );
 
-            knjiga = new Knjiga(
-                    rs.getInt("id"),
-                    rs.getString("naziv"),
-                    autor,
-                    rs.getInt("brojPrimeraka"),
-                    rs.getString("opis"),
-                    rs.getInt("godinaStampe"),
-                    rs.getString("kategorija")
+            Knjiga knjiga = new Knjiga(
+                rs.getString("naziv"),
+                autor,
+                rs.getInt("brojPrimeraka"),
+                rs.getString("opis"),
+                rs.getInt("godinaStampe"),
+                rs.getString("kategorija")
             );
+
+            knjige.add(knjiga);
         }
 
         rs.close();
         ps.close();
         connection.close();
 
-        return knjiga;
+        return knjige;
     }
 
 
@@ -154,7 +147,6 @@ public class KnjigaDAO {
         while (rs.next()) {
 
             Autor autor = new Autor(
-                    rs.getInt("autor_id"),
                     rs.getString("autor_ime"),
                     rs.getString("autor_prezime")
             );
@@ -201,7 +193,6 @@ public class KnjigaDAO {
         while (rs.next()) {
 
             Autor autor = new Autor(
-                    rs.getInt("autor_id"),
                     rs.getString("autor_ime"),
                     rs.getString("autor_prezime")
             );
@@ -246,7 +237,6 @@ public class KnjigaDAO {
         while (rs.next()) {
 
             Autor autor = new Autor(
-                    rs.getInt("autor_id"),
                     rs.getString("autor_ime"),
                     rs.getString("autor_prezime")
             );

@@ -9,10 +9,9 @@ public class Bibliotekar {
 	private String username;
 	private String lozinka;
 
-	public Bibliotekar(int id, String ime, String prezime, String email,
+	public Bibliotekar(String ime, String prezime, String email,
 			String username, String lozinka) {
 
-		this.id = id;
 		this.ime = ime;
 		this.prezime = prezime;
 		this.email = email;

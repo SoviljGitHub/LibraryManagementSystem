@@ -21,6 +21,17 @@ public class Knjiga {
         this.godinaStampe = godinaStampe;
         this.kategorija = kategorija;
     }
+    
+    public Knjiga( String naziv, Autor autor, int brojPrimeraka,
+            String opis, int godinaStampe, String kategorija) {
+
+  this.naziv = naziv;
+  this.autor = autor;
+  this.brojPrimeraka = brojPrimeraka;
+  this.opis = opis;
+  this.godinaStampe = godinaStampe;
+  this.kategorija = kategorija;
+}
 
     public Knjiga(String naziv) {
 		this.naziv = naziv;

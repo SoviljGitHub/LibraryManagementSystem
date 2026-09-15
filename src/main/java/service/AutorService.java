@@ -1,6 +1,7 @@
 package service;
 
 import java.sql.SQLException;
+import java.util.List;
 
 import dao.AutorDAO;
 import model.Autor;
@@ -21,9 +22,9 @@ public class AutorService {
 		
 	}
 	
-	public Autor pronadjiAutora(int id) throws SQLException {
+	public List<Autor> pronadjiSveAutore() throws SQLException {
 		
-		return autorDAO.pronadjiAutora(id);
+		return autorDAO.pronadjiSveAutore();
 		
 	}
 	

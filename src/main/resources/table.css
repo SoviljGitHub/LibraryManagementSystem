@@ -1,0 +1,42 @@
+.table-view {
+    -fx-background-color: #FFF8ED;
+    -fx-border-color: #C8A77A;
+    -fx-border-width: 2px;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+}
+
+/* Zaglavlje tabele */
+.table-view .column-header-background {
+    -fx-background-color: #C8A77A;
+    -fx-background-radius: 10px 10px 0 0;
+}
+
+.table-view .column-header {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: #3E2F24;
+    -fx-font-family: 'Georgia';
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+/* Redovi */
+.table-view .table-cell {
+    -fx-font-family: 'Georgia';
+    -fx-font-size: 14px;
+    -fx-text-fill: #3E2F24;
+    -fx-alignment: CENTER;
+}
+
+.table-row-cell {
+    -fx-background-color: #FFF8ED;
+    -fx-border-color: transparent;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #D8C19A;
+}

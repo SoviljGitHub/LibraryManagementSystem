@@ -2,6 +2,7 @@ package service;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.List;
 
 import model.Knjiga;
 import model.Pozajmica;
@@ -75,7 +76,7 @@ public class KnjigaService {
 	    }
 
 
-	    Autor autor = autorDAO.pronadjiAutora(autor_id);
+	    List<Autor> autor = autorDAO.pronadjiSveAutore();
 
 	    if (autor == null) {
 
@@ -88,9 +89,9 @@ public class KnjigaService {
 	    knjigaDAO.dodajKnjigu(knjiga);
 	}
 	
-	public Knjiga prikaziKnjigu(int id) throws SQLException {
+	public List<Knjiga> pronadjiSveKnjige() throws SQLException {
 		
-		Knjiga knjiga = knjigaDAO.prikaziKnjigu(id);
+		List<Knjiga> knjiga = knjigaDAO.pronadjiSveKnjige();
 		
 		if(knjiga == null) {
 			 throw new IllegalArgumentException(

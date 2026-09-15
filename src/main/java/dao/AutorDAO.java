@@ -4,15 +4,18 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 import database.DBConnection;
 import model.Autor;
+
 
 public class AutorDAO {
 	
 	public void dodajAutora(Autor autor) throws SQLException {
 		
-	String sql = "INSERT INTO Autor (ime,prezime) VALUES (?,?)";
+	String sql = "INSERT INTO Autor (ime,prezime,slika) VALUES (?,?,?)";
 	
 	Connection connection = DBConnection.getConnection();
 	
@@ -20,6 +23,7 @@ public class AutorDAO {
 	
 	ps.setString(1,autor.getIme());
 	ps.setString(2,autor.getPrezime());
+	ps.setString(3,autor.getSlika());
 	
 	ps.executeUpdate();
 	
@@ -28,52 +32,58 @@ public class AutorDAO {
 	
 	}
 	
-	public Autor pronadjiAutora(int id) throws SQLException {
-
-	    String sql = "SELECT id, ime, prezime FROM Autor WHERE id = ?";
-
-	    Connection connection = DBConnection.getConnection();
-
-	    PreparedStatement ps = connection.prepareStatement(sql);
-
-	    ps.setInt(1, id);
-
-	    ResultSet rs = ps.executeQuery();
-
-	    Autor autor = null;
-
-	    if (rs.next()) {
-
-	        autor = new Autor(
-	            rs.getInt("id"),
-	            rs.getString("ime"),
-	            rs.getString("prezime")
-	        );
-	    }
-
-	    rs.close();
-	    ps.close();
-	    connection.close();
-
-	    return autor;
-	}
-	
-	public void izmeniAutora(Autor autor) throws SQLException {
+	public List<Autor> pronadjiSveAutore() throws SQLException{
 		
-		String sql = "UPDATE Autor SET ime = ?, prezime = ? WHERE id = ?";
+		String sql = "SELECT id, ime, prezime, slika FROM Autor";
 		
 		Connection connection = DBConnection.getConnection();
 		
 		PreparedStatement ps = connection.prepareStatement(sql);
 		
-		ps.setString(1, autor.getIme());
-		ps.setString(2, autor.getPrezime());
-		ps.setInt(3, autor.getId());
+		ResultSet rs = ps.executeQuery();
 		
-		ps.executeUpdate();
+		List<Autor> autori = new ArrayList<>();
 		
-		ps.close();
-		connection.close();
+		while(rs.next()) {
+            Autor autor = new Autor(
+            		  rs.getInt(1),
+                    rs.getString("ime"),
+                    rs.getString("prezime"),
+                    rs.getString("slika")
+            );
+            
+            autori.add(autor);
+
+		}
+		
+        rs.close();
+        ps.close();
+        connection.close();
+
+        return autori;
+		
+	}
+	
+	public void izmeniAutora(Autor autor) throws SQLException {
+
+	    String sql = "UPDATE Autor SET ime = ?, prezime = ?, slika = ? WHERE id = ?";
+
+	    Connection connection = DBConnection.getConnection();
+
+	    PreparedStatement ps = connection.prepareStatement(sql);
+
+	    ps.setString(1, autor.getIme());
+	    ps.setString(2, autor.getPrezime());
+	    ps.setString(3, autor.getSlika());
+	    ps.setInt(4, autor.getId());
+
+	    int brojIzmenjenih = ps.executeUpdate();
+
+	    System.out.println("Izmenjeni redovi: " + brojIzmenjenih);
+	    System.out.println("ID autora: " + autor.getId());
+
+	    ps.close();
+	    connection.close();
 	}
 	
 	public void obrisiAutora(int id) throws SQLException {
