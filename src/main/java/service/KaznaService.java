@@ -1,13 +1,11 @@
 package service;
 
 import dao.KaznaDAO;
-import dao.PozajmicaDAO;
 import model.Clan;
 import model.Kazna;
 import model.Pozajmica;
 import dao.ClanDAO;
 
-import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDate;
 

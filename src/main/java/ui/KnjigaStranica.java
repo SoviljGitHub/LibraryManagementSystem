@@ -17,7 +17,6 @@ import javafx.scene.layout.VBox;
 
 import javafx.scene.control.Label;
 import javafx.scene.control.Spinner;
-import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
@@ -26,11 +25,12 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
+import java.util.Comparator;
+
+import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
 
 import javafx.geometry.Pos;
-import javafx.geometry.Insets;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -39,18 +39,18 @@ public class KnjigaStranica extends Application {
 	
 	public void start(Stage stage) {
 		
-		stage.setTitle("Knjiga");
-		stage.setHeight(800);
-		stage.setWidth(1400);
+	stage.setTitle("Knjiga");
+	stage.setHeight(800);
+	stage.setWidth(1400);
 		
 		
-		StackPane root = new StackPane();
+	StackPane root = new StackPane();
 		
-		VBox sadrzaj = new VBox();
-		sadrzaj.setAlignment(Pos.CENTER);
-		sadrzaj.setSpacing(20);
+	VBox sadrzaj = new VBox();
+	sadrzaj.setAlignment(Pos.CENTER);
+	sadrzaj.setSpacing(20);
 		
-		HBox unos = new HBox();
+	HBox unos = new HBox();
         unos.setAlignment(Pos.CENTER);
         unos.setSpacing(80);
         unos.setTranslateY(-100);
@@ -66,6 +66,10 @@ public class KnjigaStranica extends Application {
         HBox dugmad = new HBox();
         dugmad.setAlignment(Pos.CENTER);
         dugmad.setSpacing(80);
+
+        HBox alati = new HBox();
+        alati.setAlignment(Pos.CENTER);
+        alati.setSpacing(15);
 		
 		
         root.setStyle(
@@ -111,12 +115,12 @@ public class KnjigaStranica extends Application {
 
         // Učitavanje autora iz baze
 
-        AutorService service = new AutorService();
+        AutorService autorService = new AutorService();
 
         try {
 
             autor.getItems().addAll(
-                service.pronadjiSveAutore()
+                autorService.pronadjiSveAutore()
             );
 
         } catch (SQLException e) {
@@ -343,33 +347,420 @@ public class KnjigaStranica extends Application {
                     "-fx-font-weight: bold;"
             );
         });
+
+        TextField pretraga = new TextField();
+        pretraga.setPromptText("Pretražite knjigu...");
+        pretraga.setPrefWidth(280);
+        pretraga.setPrefHeight(40);
+
+        ComboBox<String> filterKategorija = new ComboBox<>();
+        filterKategorija.setPromptText("Kategorija");
+        filterKategorija.setPrefWidth(200);
+        filterKategorija.setPrefHeight(40);
+
+        ComboBox<String> sortiranje = new ComboBox<>();
+        sortiranje.setPromptText("Sortiraj");
+        sortiranje.setPrefWidth(200);
+        sortiranje.setPrefHeight(40);
+
+        sortiranje.getItems().addAll(
+                "Naziv A-Z",
+                "Naziv Z-A",
+                "Godina štampe ↑",
+                "Godina štampe ↓"
+        );
         
-        TableView<Knjiga> tabela = new TableView<>();
-        
-        ObservableList <Knjiga> listaKnjiga = FXCollections.observableArrayList();
-        
-        tabela.setItems(listaKnjiga);
-        
+        // ==================== TABELA ====================
+
+// ==================== TABELA ====================
+
+TableView<Knjiga> tabela = new TableView<>();
+
+ObservableList<Knjiga> listaKnjiga =
+        FXCollections.observableArrayList();
+
+// Učitavanje postojećih knjiga iz baze
+try {
+
+    listaKnjiga.addAll(
+            new KnjigaService().pronadjiSveKnjige()
+    );
+
+} catch (SQLException e) {
+
+    Alert alert = new Alert(Alert.AlertType.ERROR);
+    alert.setTitle("Greška baze");
+    alert.setHeaderText(null);
+    alert.setContentText(e.getMessage());
+    alert.showAndWait();
+}
+
+
+        // ==================== FILTER ====================
+
+        FilteredList<Knjiga> filtriraneKnjige =
+                new FilteredList<>(listaKnjiga, p -> true);
+
+
+        // ==================== SORTIRANJE ====================
+
+        SortedList<Knjiga> sortiraneKnjige =
+                new SortedList<>(filtriraneKnjige);
+
+
+        // Tabela sada prikazuje sortirane/filtrirane knjige
+        tabela.setItems(sortiraneKnjige);
+
+
         tabela.setFixedCellSize(85);
 
         tabela.setMaxWidth(800);
         tabela.setPrefHeight(280);
-        
-        // Učitavanje postojećih autora iz baze
-        try {
 
-            listaKnjiga.addAll(
-                        new KnjigaService().pronadjiSveKnjige()
+        // ==================== KOLONA NAZIV ====================
+        TableColumn <Knjiga, String> kolonaNaziv = 
+                new TableColumn<>("Naziv");
+
+        kolonaNaziv.setCellValueFactory(
+                new PropertyValueFactory<>("naziv")
+        );
+
+        kolonaNaziv.setPrefWidth(125);
+
+        tabela.getColumns().add(kolonaNaziv);
+
+          // ==================== KOLONA Autor ====================
+
+          TableColumn <Knjiga,Autor> kolonaAutor = 
+                new TableColumn<>("Autor");
+
+           kolonaAutor.setCellValueFactory(
+                new PropertyValueFactory<>("autor")
+           );
+
+           kolonaAutor.setPrefWidth(125);
+
+           tabela.getColumns().add(kolonaAutor);
+
+        // ==================== KOLONA Broj primeraka ====================
+
+             TableColumn <Knjiga, Integer> kolonaBrojPrimeraka = 
+                new TableColumn<>("Broj primeraka");
+
+             kolonaBrojPrimeraka.setCellValueFactory(
+                new PropertyValueFactory<>("brojPrimeraka")
+             );
+
+             kolonaBrojPrimeraka.setPrefWidth(125);
+
+             tabela.getColumns().add(kolonaBrojPrimeraka);
+
+         // ==================== KOLONA opis ====================
+
+             TableColumn <Knjiga, String> kolonaOpis = 
+                new TableColumn<>("Opis");
+
+             kolonaOpis.setCellValueFactory(
+                new PropertyValueFactory<>("opis")
+             );
+
+             kolonaOpis.setPrefWidth(125);
+
+             tabela.getColumns().add(kolonaOpis);
+
+        // ==================== KOLONA godinaStampe ====================
+
+             TableColumn <Knjiga, Integer> kolonaGodinaStampe = 
+                new TableColumn<>("Godina štampe");
+
+                kolonaGodinaStampe.setCellValueFactory(
+                        new PropertyValueFactory<>("godinaStampe")
                 );
 
-        } catch (SQLException e) {
+                kolonaGodinaStampe.setPrefWidth(125);
 
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Greška baze");
-            alert.setHeaderText(null);
-            alert.setContentText(e.getMessage());
-            alert.showAndWait();
-        }
+                tabela.getColumns().add(kolonaGodinaStampe);
+
+        // ==================== KOLONA kategorija ====================
+
+             TableColumn <Knjiga, String> kolonaKategorija = 
+                new TableColumn<>("Kategorija");
+
+                kolonaKategorija.setCellValueFactory(
+                        new PropertyValueFactory<>("kategorija")
+                );
+
+                kolonaKategorija.setPrefWidth(125);
+
+                tabela.getColumns().add(kolonaKategorija);
+
+         // ==================== IZABIR AUTORA IZ TABELE ====================
+
+                Knjiga[] izabranaKnjiga = new Knjiga[1];
+
+                tabela.setOnMouseClicked(e -> {
+
+                 izabranaKnjiga[0] =
+                        tabela.getSelectionModel().getSelectedItem();
+
+                if (izabranaKnjiga[0] != null) {
+
+        naziv.setText(
+                izabranaKnjiga[0].getNaziv()
+        );
+
+        autor.setValue(
+                izabranaKnjiga[0].getAutor()
+        );
+
+        brojPrimeraka.getValueFactory().setValue(
+                izabranaKnjiga[0].getBrojPrimeraka()
+        );
+
+        opis.setText(
+                izabranaKnjiga[0].getOpis()
+        );
+
+        godinaStampe.setValue(
+                izabranaKnjiga[0].getGodinaStampe()
+        );
+
+        kategorija.setText(
+                izabranaKnjiga[0].getKategorija()
+        );
+    }
+});
+
+KnjigaService knjigaService = new KnjigaService();
+
+         // ==================== DODAVANJE KNJIGE ====================
+
+         dugmeDodaj.setOnAction(e -> {
+
+    String unosNaziv = naziv.getText();
+    Autor unosAutor = autor.getValue();
+    Integer unosBrojPrimeraka = brojPrimeraka.getValue();
+    String unosOpis = opis.getText();
+    Integer unosGodinaStampe = godinaStampe.getValue();
+    String unosKategorija = kategorija.getText();
+
+    Knjiga knjiga = new Knjiga(
+        unosNaziv,
+        unosAutor,
+        unosBrojPrimeraka,
+        unosOpis,
+        unosGodinaStampe,
+        unosKategorija
+    );
+
+
+    try {
+   knjigaService.dodajKnjigu(knjiga);
+
+   listaKnjiga.clear();
+   listaKnjiga.addAll(
+        knjigaService.pronadjiSveKnjige()
+   );
+
+   Alert alert = new Alert(Alert.AlertType.INFORMATION);
+
+   alert.setTitle("Dodavanje knjige");
+   alert.setHeaderText(null);
+   alert.setContentText(
+        "Knjiga je uspešno dodata!"     
+   );
+
+   alert.showAndWait();
+ 
+  } catch (IllegalArgumentException e1) {
+
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+
+        alert.setTitle("Greška");
+        alert.setHeaderText(null);
+        alert.setContentText(e1.getMessage());
+        alert.showAndWait();
+
+   } catch (SQLException e2) {
+
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+
+        alert.setTitle("Greška baze");
+        alert.setHeaderText(null);
+        alert.setContentText(e2.getMessage());
+        alert.showAndWait();
+     }
+
+  });
+
+  // ==================== IZMENA KNJIGE ====================
+
+  dugmeIzmeni.setOnAction(e -> {
+
+    if (izabranaKnjiga[0] == null) {
+
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle("Izmena knjige");
+        alert.setHeaderText(null);
+        alert.setContentText(
+                "Prvo izaberite knjigu iz tabele."
+        );
+        alert.showAndWait();
+
+        return;
+    }
+
+    izabranaKnjiga[0].setNaziv(naziv.getText());
+    izabranaKnjiga[0].setAutor(autor.getValue());
+    izabranaKnjiga[0].setBrojPrimeraka(
+            brojPrimeraka.getValue()
+    );
+    izabranaKnjiga[0].setOpis(opis.getText());
+    izabranaKnjiga[0].setGodinaStampe(
+            godinaStampe.getValue()
+    );
+    izabranaKnjiga[0].setKategorija(
+            kategorija.getText()
+    );
+
+    try {
+
+        knjigaService.izmeniKnjigu(izabranaKnjiga[0]);
+
+        listaKnjiga.clear();
+        listaKnjiga.addAll(
+                knjigaService.pronadjiSveKnjige()
+        );
+
+        Alert alert =
+                new Alert(Alert.AlertType.INFORMATION);
+
+        alert.setTitle("Izmena knjige");
+        alert.setHeaderText(null);
+        alert.setContentText(
+                "Knjiga je uspešno izmenjena!"
+        );
+        alert.showAndWait();
+
+    } catch (IllegalArgumentException e1) {
+
+        Alert alert =
+                new Alert(Alert.AlertType.ERROR);
+
+        alert.setTitle("Greška");
+        alert.setHeaderText(null);
+        alert.setContentText(e1.getMessage());
+        alert.showAndWait();
+
+    } catch (SQLException e2) {
+
+        Alert alert =
+                new Alert(Alert.AlertType.ERROR);
+
+        alert.setTitle("Greška baze");
+        alert.setHeaderText(null);
+        alert.setContentText(e2.getMessage());
+        alert.showAndWait();
+    }
+});
+
+for (Knjiga knjiga : listaKnjiga) {
+
+    String kategorijaKnjige = knjiga.getKategorija();
+
+    if (kategorijaKnjige != null &&
+        !kategorijaKnjige.isBlank() &&
+        !filterKategorija.getItems().contains(kategorijaKnjige)) {
+
+        filterKategorija.getItems().add(kategorijaKnjige);
+    }
+}
+
+// FilteredList<Knjiga> filtriraneKnjige =
+        new FilteredList<>(listaKnjiga, p -> true);
+
+
+pretraga.textProperty().addListener(
+        (observable, oldValue, newValue) -> {
+
+    filtriraneKnjige.setPredicate(knjiga -> {
+
+        String tekst =
+                newValue.toLowerCase().trim();
+
+        boolean pretragaOdgovara =
+                tekst.isEmpty()
+                ||
+                knjiga.getNaziv()
+                        .toLowerCase()
+                        .contains(tekst)
+                ||
+                knjiga.getAutor()
+                        .getIme()
+                        .toLowerCase()
+                        .contains(tekst)
+                ||
+                knjiga.getAutor()
+                        .getPrezime()
+                        .toLowerCase()
+                        .contains(tekst);
+
+        String izabranaKategorija =
+                filterKategorija.getValue();
+
+        boolean kategorijaOdgovara =
+                izabranaKategorija == null
+                ||
+                knjiga.getKategorija()
+                        .equals(izabranaKategorija);
+
+        return pretragaOdgovara &&
+               kategorijaOdgovara;
+    });
+});
+
+filterKategorija.setOnAction(e -> {
+
+    String tekst =
+            pretraga.getText().toLowerCase().trim();
+
+    filtriraneKnjige.setPredicate(knjiga -> {
+
+        boolean pretragaOdgovara =
+                tekst.isEmpty()
+                ||
+                knjiga.getNaziv()
+                        .toLowerCase()
+                        .contains(tekst)
+                ||
+                knjiga.getAutor()
+                        .getIme()
+                        .toLowerCase()
+                        .contains(tekst)
+                ||
+                knjiga.getAutor()
+                        .getPrezime()
+                        .toLowerCase()
+                        .contains(tekst);
+
+        String izabranaKategorija =
+                filterKategorija.getValue();
+
+        boolean kategorijaOdgovara =
+                izabranaKategorija == null
+                ||
+                knjiga.getKategorija()
+                        .equals(izabranaKategorija);
+
+        return pretragaOdgovara &&
+               kategorijaOdgovara;
+               
+    });
+});
+
+
+
+ // ==================== BRISANJE KNJIGE ====================
         
         desniDeo.getChildren().add(naslov);
         desniDeo.getChildren().add(naziv);
@@ -386,9 +777,17 @@ public class KnjigaStranica extends Application {
         dugmad.getChildren().add(dugmeDodaj);
         dugmad.getChildren().add(dugmeIzmeni);
         dugmad.getChildren().add(dugmeObrisi);
+
+        alati.getChildren().add(pretraga);
+        alati.getChildren().add(filterKategorija);
+        alati.getChildren().add(sortiranje);
         
         sadrzaj.getChildren().add(unos);
+        sadrzaj.getChildren().add(tabela);
         sadrzaj.getChildren().add(dugmad);
+        sadrzaj.getChildren().add(alati);
+
+
         
         root.getChildren().add(sadrzaj);
         
@@ -399,9 +798,9 @@ public class KnjigaStranica extends Application {
         // Učitavanje CSS-a
         scene.getStylesheets().add(
                 getClass()
-                        .getResource("/ui/table.css")
-                        .toExternalForm()
-        );
+        .getResource("/table.css")
+        .toExternalForm()
+                        );
 
         stage.show();
         

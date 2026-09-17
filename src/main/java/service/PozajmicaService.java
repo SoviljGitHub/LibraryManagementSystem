@@ -5,7 +5,6 @@ import java.time.LocalDate;
 
 import model.Clan;
 import model.Kazna;
-import model.Knjiga;
 import model.Pozajmica;
 import dao.ClanDAO;
 import dao.KaznaDAO;

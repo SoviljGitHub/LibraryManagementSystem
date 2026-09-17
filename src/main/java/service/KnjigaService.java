@@ -5,7 +5,6 @@ import java.time.LocalDate;
 import java.util.List;
 
 import model.Knjiga;
-import model.Pozajmica;
 import dao.KnjigaDAO;
 import dao.PozajmicaDAO;
 import model.Autor;

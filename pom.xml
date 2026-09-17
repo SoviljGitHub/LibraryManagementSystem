@@ -40,15 +40,20 @@
         <plugins>
 
             <!-- JavaFX -->
-            <plugin>
-                <groupId>org.openjfx</groupId>
-                <artifactId>javafx-maven-plugin</artifactId>
-                <version>0.0.8</version>
+<plugin>
+    <groupId>org.openjfx</groupId>
+    <artifactId>javafx-maven-plugin</artifactId>
+    <version>0.0.8</version>
 
-                <configuration>
-                    <mainClass>ui.AplikacijaBiblioteka</mainClass>
-                </configuration>
-            </plugin>
+    <configuration>
+        <mainClass>ui.KnjigaStranica</mainClass>
+
+        <options>
+            <option>-Djava.library.path=C:\Users\neman\Downloads\sqljdbc_13.4.0.0_enu\sqljdbc_13.4\enu\auth\x64</option>
+        </options>
+
+    </configuration>
+</plugin>
 
         </plugins>
     </build>

@@ -726,11 +726,11 @@ public class AutorStranica extends Application {
         stage.setScene(scene);
 
         // Učitavanje CSS-a
-        scene.getStylesheets().add(
-                getClass()
-                        .getResource("/ui/table.css")
+                scene.getStylesheets().add(
+                        getClass()
+                        .getResource("/table.css")
                         .toExternalForm()
-        );
+                                );
 
         stage.show();
     }
