@@ -31,15 +31,18 @@ public class PozajmicaService {
 		
 		String brojClanskeKarte = pozajmica.getClan().getBrojClanskeKarte();
 		int knjiga_id = pozajmica.getKnjiga().getId();
-		int clan_id = pozajmica.getClan().getId();
 		
-		boolean clanPostoji = clanDAO.postojiBrojClanskeKarte(brojClanskeKarte);
+		Clan clan = clanDAO.prikaziClana(brojClanskeKarte);
 		
-		if(!clanPostoji) {
+		if(clan == null) {
 			throw new IllegalArgumentException(
 	                "Clan ne postoji."
 	        );
 		}
+		
+		// ID uzimamo iz baze, jer ga prosledjeni clan ne mora imati
+		pozajmica.setClan(clan);
+		int clan_id = clan.getId();
 		
 		boolean knjigaPostoji = knjigaDAO.postojiKnjiga(knjiga_id);
 		
@@ -128,31 +131,27 @@ public class PozajmicaService {
 	    LocalDate rokVracanja =
 	            pozajmica.getRokVracanja();
 
-	    // Upisujemo datum stvarnog vracanja
-	    pozajmicaDAO.vratiKnjigu(
-	            pozajmicaId,
-	            danas
-	    );
-
 	    // Ako je knjiga vracena nakon roka,
 	    // kreira se kazna od 7 dana
+	    Kazna kazna = null;
+
 	    if (danas.isAfter(rokVracanja)) {
 
-	        Clan clan = pozajmica.getClan();
-
-	        LocalDate datumPocetka = danas;
-	        LocalDate datumIsteka = danas.plusDays(7);
-
-	        Kazna kazna = new Kazna(
+	        kazna = new Kazna(
 	                0,
-	                clan,
-	                datumPocetka,
-	                datumIsteka,
+	                pozajmica.getClan(),
+	                danas,
+	                danas.plusDays(7),
 	                "Kasnjenje sa vracanjem knjige"
 	        );
-
-	        kaznaDAO.dodajKaznu(kazna);
 	    }
+
+	    // Upisujemo datum stvarnog vracanja i eventualnu kaznu
+	    pozajmicaDAO.vratiKnjigu(
+	            pozajmicaId,
+	            danas,
+	            kazna
+	    );
 	}
 
 }

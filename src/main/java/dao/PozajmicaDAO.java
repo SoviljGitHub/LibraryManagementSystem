@@ -10,6 +10,7 @@ import java.sql.Date;
 import database.DBConnection;
 import model.Pozajmica;
 import model.Clan;
+import model.Kazna;
 import model.Knjiga;
 
 public class PozajmicaDAO {
@@ -25,7 +26,7 @@ public class PozajmicaDAO {
 	    PreparedStatement ps = connection.prepareStatement(sql);
 
 	    ps.setInt(1, pozajmica.getKnjiga().getId());
-	    ps.setString(2, pozajmica.getClan().getBrojClanskeKarte());
+	    ps.setInt(2, pozajmica.getClan().getId());
 	    ps.setDate(3, Date.valueOf(pozajmica.getDatumPozajmice()));
 	    ps.setDate(4, Date.valueOf(pozajmica.getRokVracanja()));
 
@@ -44,10 +45,10 @@ public class PozajmicaDAO {
 	public Pozajmica prikaziPozajmicu(int id) throws SQLException {
 
 	    String sql = "SELECT p.datumPozajmice, p.rokVracanja, p.datumVracanja, "
-	            + "c.ime, c.prezime, "
+	            + "c.id AS clan_id, c.brojClanskeKarte, c.ime, c.prezime, "
 	            + "k.naziv "
 	            + "FROM Pozajmica p "
-	            + "JOIN Clan c ON c.brojClanskeKarte = p.clan_id "
+	            + "JOIN Clan c ON c.id = p.clan_id "
 	            + "JOIN Knjiga k ON k.id = p.knjiga_id "
 	            + "WHERE p.id = ?";
 
@@ -64,9 +65,11 @@ public class PozajmicaDAO {
 	    if (rs.next()) {
 
 	        Clan clan = new Clan(
+	                rs.getString("brojClanskeKarte"),
 	                rs.getString("ime"),
 	                rs.getString("prezime")
 	        );
+	        clan.setId(rs.getInt("clan_id"));
 
 	        Knjiga knjiga = new Knjiga(
 	                rs.getString("naziv")
@@ -212,23 +215,35 @@ public class PozajmicaDAO {
 	    return postoji;
 	}
 	
-	 public void vratiKnjigu(int pozajmicaId, LocalDate datumVracanja) throws SQLException {
+	// Vracanje knjige i kazna (null ako nema kasnjenja) upisuju se u istoj transakciji
+	public void vratiKnjigu(int pozajmicaId, LocalDate datumVracanja, Kazna kazna) throws SQLException {
 
-	        String sql = "UPDATE Pozajmica "
-	                + "SET datumVracanja = ? "
-	                + "WHERE id = ?";
+	    String sql = "UPDATE Pozajmica "
+	            + "SET datumVracanja = ? "
+	            + "WHERE id = ?";
 
-	        Connection connection = DBConnection.getConnection();
+	    try (Connection connection = DBConnection.getConnection()) {
 
-	        PreparedStatement ps = connection.prepareStatement(sql);
+	        connection.setAutoCommit(false);
 
-	        ps.setDate(1, java.sql.Date.valueOf(datumVracanja));
-	        ps.setInt(2, pozajmicaId);
+	        try (PreparedStatement ps = connection.prepareStatement(sql)) {
 
-	        ps.executeUpdate();
+	            ps.setDate(1, Date.valueOf(datumVracanja));
+	            ps.setInt(2, pozajmicaId);
 
-	        ps.close();
-	        connection.close();
+	            ps.executeUpdate();
+
+	            if (kazna != null) {
+	                new KaznaDAO().dodajKaznu(connection, kazna);
+	            }
+
+	            connection.commit();
+
+	        } catch (SQLException | RuntimeException e) {
+	            connection.rollback();
+	            throw e;
+	        }
 	    }
+	}
 
 }

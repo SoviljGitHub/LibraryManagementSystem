@@ -12,7 +12,7 @@ public class ClanDAO {
 	
 	public void dodajClana(Clan clan) throws SQLException {
 		
-		String sql = "INSERT INTO CLAN (brojClanskeKarte, ime, prezime, telefon, adresa, email) VALUES (?,?,?,?,?)";
+		String sql = "INSERT INTO CLAN (brojClanskeKarte, ime, prezime, telefon, adresa, email) VALUES (?,?,?,?,?,?)";
 		
 		Connection connection = DBConnection.getConnection();
 		
@@ -34,7 +34,7 @@ public class ClanDAO {
 	
 	public Clan prikaziClana(String brojClanskeKarte) throws SQLException {
 		
-		String sql = "SELECT brojClanskeKarte, ime, prezime, telefon, adresa, email FROM Clan WHERE brojClanskeKarte = ?";
+		String sql = "SELECT id, brojClanskeKarte, ime, prezime, telefon, adresa, email FROM Clan WHERE brojClanskeKarte = ?";
 		
 		Connection connection = DBConnection.getConnection();
 		
@@ -50,6 +50,7 @@ public class ClanDAO {
 			
 			clan = new Clan (
 					
+					rs.getInt("id"),
 					rs.getString("brojClanskeKarte"),
 					rs.getString("ime"),
 					rs.getString("prezime"),
@@ -75,7 +76,7 @@ public class ClanDAO {
 	                 "prezime = ?, " +
 	                 "telefon = ?, " +
 	                 "adresa = ?, " +
-	                 "email = ?" +
+	                 "email = ? " +
 	                 "WHERE id = ?";
 
 	    Connection connection = DBConnection.getConnection();
@@ -88,7 +89,7 @@ public class ClanDAO {
 	    ps.setString(4, clan.getTelefon());
 	    ps.setString(5, clan.getAdresa());
 	    ps.setString(6, clan.getEmail());
-	    ps.setInt(6, clan.getId());
+	    ps.setInt(7, clan.getId());
 
 	    ps.executeUpdate();
 

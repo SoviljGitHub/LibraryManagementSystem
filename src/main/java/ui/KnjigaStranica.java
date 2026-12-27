@@ -544,6 +544,17 @@ KnjigaService knjigaService = new KnjigaService();
     Integer unosGodinaStampe = godinaStampe.getValue();
     String unosKategorija = kategorija.getText();
 
+    if (unosGodinaStampe == null) {
+
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Greška");
+        alert.setHeaderText(null);
+        alert.setContentText("Izaberite godinu štampe.");
+        alert.showAndWait();
+
+        return;
+    }
+
     Knjiga knjiga = new Knjiga(
         unosNaziv,
         unosAutor,

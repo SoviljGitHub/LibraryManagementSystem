@@ -39,7 +39,7 @@ public class KnjigaDAO {
 
     public List<Knjiga> pronadjiSveKnjige() throws SQLException {
 
-        String sql = "SELECT k.naziv, k.brojPrimeraka, k.opis, " +
+        String sql = "SELECT k.id, k.naziv, k.brojPrimeraka, k.opis, " +
                      "k.godinaStampe, k.kategorija, " +
                      "a.id AS autor_id, a.ime, a.prezime " +
                      "FROM Knjiga k " +
@@ -54,11 +54,14 @@ public class KnjigaDAO {
         while (rs.next()) {
 
             Autor autor = new Autor(
+                rs.getInt("autor_id"),
                 rs.getString("ime"),
-                rs.getString("prezime")
+                rs.getString("prezime"),
+                null
             );
 
             Knjiga knjiga = new Knjiga(
+                rs.getInt("id"),
                 rs.getString("naziv"),
                 autor,
                 rs.getInt("brojPrimeraka"),
@@ -147,8 +150,10 @@ public class KnjigaDAO {
         while (rs.next()) {
 
             Autor autor = new Autor(
+                    rs.getInt("autor_id"),
                     rs.getString("autor_ime"),
-                    rs.getString("autor_prezime")
+                    rs.getString("autor_prezime"),
+                    null
             );
 
             Knjiga knjiga = new Knjiga(
@@ -193,8 +198,10 @@ public class KnjigaDAO {
         while (rs.next()) {
 
             Autor autor = new Autor(
+                    rs.getInt("autor_id"),
                     rs.getString("autor_ime"),
-                    rs.getString("autor_prezime")
+                    rs.getString("autor_prezime"),
+                    null
             );
 
             Knjiga knjiga = new Knjiga(
@@ -237,8 +244,10 @@ public class KnjigaDAO {
         while (rs.next()) {
 
             Autor autor = new Autor(
+                    rs.getInt("autor_id"),
                     rs.getString("autor_ime"),
-                    rs.getString("autor_prezime")
+                    rs.getString("autor_prezime"),
+                    null
             );
 
             Knjiga knjiga = new Knjiga(
@@ -284,7 +293,11 @@ public class KnjigaDAO {
     
     public boolean dostupnaKnjiga(int id) throws SQLException {
 
-	    String sql = "SELECT 1 FROM Knjiga WHERE id = ? AND brojPrimeraka > 0";
+	    String sql = "SELECT 1 FROM Knjiga k "
+	            + "WHERE k.id = ? "
+	            + "AND k.brojPrimeraka > ("
+	            + "SELECT COUNT(*) FROM Pozajmica p "
+	            + "WHERE p.knjiga_id = k.id AND p.datumVracanja IS NULL)";
 
 	    Connection connection = DBConnection.getConnection();
 

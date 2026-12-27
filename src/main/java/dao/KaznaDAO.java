@@ -15,23 +15,27 @@ public class KaznaDAO {
 	
 	public void dodajKaznu(Kazna kazna) throws SQLException {
 
+	    try (Connection connection = DBConnection.getConnection()) {
+	        dodajKaznu(connection, kazna);
+	    }
+	}
+
+	// Koristi postojecu konekciju, da bi upis bio deo iste transakcije
+	void dodajKaznu(Connection connection, Kazna kazna) throws SQLException {
+
 	    String sql = "INSERT INTO Kazna " +
 	                 "(clan_id, datumPocetka, datumIsteka, razlog) " +
 	                 "VALUES (?, ?, ?, ?)";
 
-	    Connection connection = DBConnection.getConnection();
+	    try (PreparedStatement ps = connection.prepareStatement(sql)) {
 
-	    PreparedStatement ps = connection.prepareStatement(sql);
+	        ps.setInt(1, kazna.getClan().getId());
+	        ps.setDate(2, Date.valueOf(kazna.getDatumPocetka()));
+	        ps.setDate(3, Date.valueOf(kazna.getDatumIsteka()));
+	        ps.setString(4, kazna.getRazlog());
 
-	    ps.setInt(1, kazna.getClan().getId());
-	    ps.setDate(2, Date.valueOf(kazna.getDatumPocetka()));
-	    ps.setDate(3, Date.valueOf(kazna.getDatumIsteka()));
-	    ps.setString(4, kazna.getRazlog());
-
-	    ps.executeUpdate();
-
-	    ps.close();
-	    connection.close();
+	        ps.executeUpdate();
+	    }
 	}
 	
 	public Kazna prikaziKaznu(int id) throws SQLException {

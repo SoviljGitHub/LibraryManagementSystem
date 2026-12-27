@@ -29,7 +29,9 @@ public class KaznaService {
 	    LocalDate datumVracanja = pozajmica.getDatumVracanja();
 
 
-	    if (!clanDAO.postojiBrojClanskeKarte(brojClanskeKarte)) {
+	    Clan clan = clanDAO.prikaziClana(brojClanskeKarte);
+
+	    if (clan == null) {
 
 	        throw new IllegalArgumentException("Clan ne postoji!");
 
@@ -54,7 +56,9 @@ public class KaznaService {
 	    }
 
 
-	    int clanId = kazna.getClan().getId();
+	    // ID uzimamo iz baze, jer ga prosledjeni clan ne mora imati
+	    kazna.setClan(clan);
+	    int clanId = clan.getId();
 
 
 	    if (kaznaDAO.imaAktivnuKaznu(clanId)) {
